@@ -32,7 +32,7 @@ export function createScene(): SceneContext {
 	camera.position.z = CAMERA_Z
 
 	// standard WebGL renderer
-	const renderer = new THREE.WebGLRenderer( { antialias: true })
+	const renderer = new THREE.WebGLRenderer( { antialias: true, stencil: true })
 	renderer.setSize(window.innerWidth, window.innerHeight)
 	renderer.setPixelRatio(window.devicePixelRatio)
 	renderer.shadowMap.enabled = true

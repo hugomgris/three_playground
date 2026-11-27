@@ -9,9 +9,10 @@ import { createLights } from './lightning'
 import { createCard, createGroundPlane, loadCardTexture } from './card'
 import { CardInteraction } from './interaction'
 import { createParticleBackground } from './particles'
+import { createMask, applyStencilTest } from './portal'
 
 // loading screen UI
-const loaderElement = document.createElement('div')
+/* const loaderElement = document.createElement('div')
 loaderElement.id = 'loader'
 loaderElement.style.position = 'fixed'
 loaderElement.style.top = '0'
@@ -27,7 +28,7 @@ loaderElement.style.fontFamily = 'sans-serif'
 loaderElement.style.fontSize = '24px'
 loaderElement.style.zIndex = '9999'
 loaderElement.textContent = 'LOADING AD...'
-document.body.appendChild(loaderElement)
+document.body.appendChild(loaderElement) */
 
 const { scene, camera, renderer, labelRenderer } = createScene()
 createLights(scene)
@@ -49,12 +50,12 @@ document.body.style.overflow = 'hidden'
 
 const { group: cardGroup, frontMaterial, backMaterial, ctaObject } = createCard(scene)
 createGroundPlane(scene)
-loadCardTexture(frontMaterial, () => {
+/* loadCardTexture(frontMaterial, () => {
 	// Smoothly fade out the loading screen
 	loaderElement.style.transition = 'opacity 0.5s ease'
 	loaderElement.style.opacity = '0'
 	setTimeout(() => loaderElement.remove(), 500)
-})
+}) */
 
 const particles = createParticleBackground(scene)
 const interaction = new CardInteraction(camera, cardGroup, mouse)
@@ -64,7 +65,16 @@ controls.enableDamping = true;
 controls.target.set( 0, 0.7, 0 );
 controls.update(); */
 
-const composer = new EffectComposer(renderer)
+const renderTarget = new THREE.WebGLRenderTarget(
+  window.innerWidth,
+  window.innerHeight,
+  {
+    stencilBuffer: true,
+    depthBuffer: true,
+  }
+)
+
+const composer = new EffectComposer(renderer, renderTarget)
 
 const renderPass = new RenderPass(scene, camera)
 composer.addPass(renderPass)
@@ -73,9 +83,19 @@ const bloomPass = new UnrealBloomPass(
 	new THREE.Vector2(window.innerWidth, window.innerHeight),
 	0.6,	// strength
 	0.4,	// radius
-	0.15	// threshold
+	0.4	// threshold
 )
 composer.addPass(bloomPass)
+
+// mask test
+const mask = createMask(scene, 1.8, 2.5)
+const testGeo = new THREE.PlaneGeometry(4, 4)
+const testMat = new THREE.MeshBasicMaterial({ color: 0xff3366 })
+applyStencilTest(testMat)
+const testPlane = new THREE.Mesh(testGeo, testMat)
+testPlane.renderOrder = 1
+testPlane.position.z = -0.1
+scene.add(testPlane)
 
 function animate() {
 	//controls.update()

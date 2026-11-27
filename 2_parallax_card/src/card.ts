@@ -16,7 +16,7 @@ export function createCard(scene: THREE.Scene): CardContext {
 		color: 0xffffff,
 		roughness: 0.3,
 		metalness: 0.6,
-		emissive: new THREE.Color(0xffffff),
+		emissive: new THREE.Color(0x00ffff),
 		emissiveIntensity: 0.0,
 		side: THREE.FrontSide,
 	})
